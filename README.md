@@ -145,7 +145,35 @@ Provide meaningful validations if the invalid organizationId
 If not properly indexed full table scan per tenant
 
 ## What indexing strategy would you recommend?
+Create index for organization_id field
+ex:
+CREATE INDEX idx_items_org ON items (organization_id);
 
+## Any concerns about RLS overhead?
+If requently query across all tenants this will be a overhead. 
+
+# Database migrations:
+
+## How do you safely migrate schema changes across all tenants?
+Use the shared schema for all tenants and the schema should be compatable with old version and new version of the application. 
+Also it is better if use ORM tool like Prisma to generate migrations and deploy the migrations to the databases.
+
+## What happens if a migration fails halfway through?
+If we use Prisma to deploy migration it automatically run the migration within a transaction. So if any error it rollback to the previous state of the DB.
+
+## How do you test migrations before production?
+Run migration before snapshot of current production db in staging environment.
+
+# Alternative approaches:
+
+## When might you choose a different tenant isolation strategy?
+- Tenant needs hard isolation so it is better to use database per tenant
+- If users need custom schemas per tenet it is better to use Schema per tenant.
+
+## What are the trade-offs between RLS vs. schema-per-tenant vs. database-per-tenant?
+- RLS: cheapest, easiest migrations, best for many small tenants, weak isolation.
+- Schema-per-tenant: stronger isolation, harder migrations
+- Database-per-tenant: strongest isolation & compliance, highest cost and ops complexity.
 
 
 
